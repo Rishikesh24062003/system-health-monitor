@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Health Monitor - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🖥️ System Health Monitor</h1>
+                <div class="header-right">
+                    <span id="last-update">Last update: Never</span>
+                    <div class="status-indicator" id="connection-status">
+                        <span class="status-dot"></span>
+                        <span>Connecting...</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Health Status Cards -->
+        <section class="health-cards">
+            <div class="card health-card" id="cpu-card">
+                <div class="card-header">
+                    <h3>CPU Usage</h3>
+                    <span class="card-icon">⚙️</span>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value" id="cpu-value">--%</div>
+                    <div class="metric-label">Current Usage</div>
+                    <div class="metric-bar">
+                        <div class="metric-bar-fill" id="cpu-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card health-card" id="memory-card">
+                <div class="card-header">
+                    <h3>Memory Usage</h3>
+                    <span class="card-icon">💾</span>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value" id="memory-value">--%</div>
+                    <div class="metric-label">Current Usage</div>
+                    <div class="metric-bar">
+                        <div class="metric-bar-fill" id="memory-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card health-card" id="disk-card">
+                <div class="card-header">
+                    <h3>Disk Usage</h3>
+                    <span class="card-icon">💿</span>
+                </div>
+                <div class="card-body">
+                    <div class="metric-value" id="disk-value">--%</div>
+                    <div class="metric-label">Current Usage</div>
+                    <div class="metric-bar">
+                        <div class="metric-bar-fill" id="disk-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card health-card" id="status-card">
+                <div class="card-header">
+                    <h3>System Status</h3>
+                    <span class="card-icon">🎯</span>
+                </div>
+                <div class="card-body">
+                    <div class="status-badge" id="system-status">Unknown</div>
+                    <div class="metric-label">Overall Health</div>
+                    <div class="metric-info" id="status-info">Checking...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="charts-section">
+            <div class="card chart-card">
+                <div class="card-header">
+                    <h3>Resource Usage Trends (24h)</h3>
+                    <div class="chart-controls">
+                        <button class="btn btn-small" onclick="changeTimeRange(1)">1h</button>
+                        <button class="btn btn-small active" onclick="changeTimeRange(24)">24h</button>
+                        <button class="btn btn-small" onclick="changeTimeRange(168)">7d</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="metricsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats and Alerts Section -->
+        <section class="stats-alerts-section">
+            <!-- Statistics -->
+            <div class="card stats-card">
+                <div class="card-header">
+                    <h3>Statistics (24h)</h3>
+                </div>
+                <div class="card-body">
+                    <div class="stat-item">
+                        <span class="stat-label">Avg CPU:</span>
+                        <span class="stat-value" id="avg-cpu">--%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg Memory:</span>
+                        <span class="stat-value" id="avg-memory">--%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg Disk:</span>
+                        <span class="stat-value" id="avg-disk">--%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Alerts:</span>
+                        <span class="stat-value" id="total-alerts">--</span>
+                    </div>
+                    <div class="stat-item critical">
+                        <span class="stat-label">Critical:</span>
+                        <span class="stat-value" id="critical-alerts">--</span>
+                    </div>
+                    <div class="stat-item warning">
+                        <span class="stat-label">Warnings:</span>
+                        <span class="stat-value" id="warning-alerts">--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Alerts -->
+            <div class="card alerts-card">
+                <div class="card-header">
+                    <h3>Recent Alerts</h3>
+                    <button class="btn btn-small" onclick="refreshAlerts()">🔄 Refresh</button>
+                </div>
+                <div class="card-body">
+                    <div class="alerts-list" id="alerts-list">
+                        <div class="alert-item info">
+                            <span class="alert-icon">ℹ️</span>
+                            <div class="alert-content">
+                                <div class="alert-message">Loading alerts...</div>
+                                <div class="alert-time">Please wait</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- System Info -->
+        <section class="system-info">
+            <div class="card">
+                <div class="card-header">
+                    <h3>System Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">Hostname:</span>
+                            <span class="info-value" id="hostname">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Load Average:</span>
+                            <span class="info-value" id="load-avg">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Processes:</span>
+                            <span class="info-value" id="process-count">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Network RX:</span>
+                            <span class="info-value" id="network-rx">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Network TX:</span>
+                            <span class="info-value" id="network-tx">--</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Memory:</span>
+                            <span class="info-value" id="memory-info">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>System Health Monitor &copy; 2025 | Built with Python, Flask, PostgreSQL &amp; MongoDB</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

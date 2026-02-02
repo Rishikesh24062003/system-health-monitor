@@ -1,0 +1,21 @@
+# Docker ignore file
+.git
+.gitignore
+*.md
+*.log
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+.coverage
+htmlcov
+.env
+.venv
+venv
+node_modules
+.DS_Store
+*.egg-info
+dist
+build
+tests
+docs
